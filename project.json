@@ -1,0 +1,18 @@
+{
+  "overview": "A carpooling website where people browse, publish and request seats on rides, with Google Maps routes and live place suggestions for pickup and drop locations.",
+  "features": [
+    "Browse and search upcoming rides",
+    "Publish and edit rides",
+    "Request seats and manage requests",
+    "Google Maps route previews",
+    "Google Maps style live suggestions for pickup and drop locations"
+  ],
+  "category": "carpooling-app",
+  "tags": [
+    "carpooling",
+    "ride-sharing",
+    "maps",
+    "travel"
+  ],
+  "last_updated": "2026-11-22T15:32:15.117Z"
+}

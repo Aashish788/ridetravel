@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "request-seat-and-accept",
+    "kind": "interactive",
+    "goal": "A second member requests a seat and the driver accepts it",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "persona": "rider",
+    "steps": [
+      "Sign in",
+      "Open the browse screen",
+      "Open the Lisbon to Porto ride",
+      "Request a seat",
+      "Open My trips"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Browse"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Lisbon"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Porto"
+      },
+      {
+        "afterStep": 3,
+        "expectText": "request"
+      },
+      {
+        "afterStep": 4,
+        "expectText": "pending"
+      }
+    ]
+  }
+}

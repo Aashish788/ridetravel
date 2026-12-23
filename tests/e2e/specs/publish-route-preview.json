@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "publish-route-preview",
+    "kind": "interactive",
+    "goal": "On the Publish page, the route preview appears once San Francisco and San Jose are entered, the empty state returns when a field is cleared, and publishing shows a confirmation card with the route map",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Sign in",
+      "Open the Publish page",
+      "Type San Francisco in the origin field and San Jose in the destination field",
+      "Clear the destination field",
+      "Publish a ride from San Francisco to San Jose departing 2030-06-15 at 09:00 with 3 seats at 12 per seat"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Publish"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "destination"
+      },
+      {
+        "afterStep": 2,
+        "assert": "A rounded Google Map preview of the route from San Francisco to San Jose is shown in the publish form instead of the empty-state prompt"
+      },
+      {
+        "afterStep": 3,
+        "assert": "The map preview is replaced by the friendly empty-state prompt asking for origin and destination"
+      },
+      {
+        "afterStep": 4,
+        "expectText": "San Jose"
+      },
+      {
+        "afterStep": 4,
+        "assert": "The confirmation card after publishing includes a route map"
+      }
+    ]
+  }
+}

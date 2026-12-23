@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "publish-suggestion-select",
+    "kind": "interactive",
+    "goal": "Use the origin field on the publish form with live suggestions when available and clear it",
+    "requirementIndexes": [
+      5
+    ],
+    "acceptanceCriteriaIndexes": [
+      3
+    ],
+    "steps": [
+      "Sign in",
+      "Open Publish a ride",
+      "Type connaught place in the origin field",
+      "Press Clear in the origin field"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Publish"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Share the road ahead."
+      },
+      {
+        "afterStep": 2,
+        "expectRole": {
+          "role": "button",
+          "name": "Clear"
+        }
+      },
+      {
+        "afterStep": 2,
+        "assert": "If the places service is reachable, a suggestion panel lists Connaught Place with New Delhi in its secondary text"
+      },
+      {
+        "afterStep": 3,
+        "expectText": "Where are you headed?"
+      }
+    ]
+  }
+}

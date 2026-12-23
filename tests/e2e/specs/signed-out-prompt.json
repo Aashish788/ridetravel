@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "signed-out-prompt",
+    "kind": "interactive",
+    "goal": "A signed-out visitor is prompted to sign in before publishing",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Open the publish screen"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Sign in"
+      }
+    ]
+  }
+}

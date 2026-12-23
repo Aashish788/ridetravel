@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "browse-location-suggestions",
+    "kind": "interactive",
+    "goal": "Use the location fields on the ride search with live suggestions when available and plain typing otherwise",
+    "requirementIndexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      8
+    ],
+    "acceptanceCriteriaIndexes": [
+      0,
+      1,
+      2,
+      4,
+      6
+    ],
+    "steps": [
+      "Type delhi in the Leaving from field",
+      "Press Clear in the Leaving from field",
+      "Search rides going to Sector 52, Noida and press Search"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectRole": {
+          "role": "button",
+          "name": "Clear"
+        }
+      },
+      {
+        "afterStep": 0,
+        "assert": "A rounded floating suggestion panel appears under the From field with a Delhi row showing a pin icon and bold main name"
+      },
+      {
+        "afterStep": 1,
+        "expectRole": {
+          "role": "button",
+          "name": "Search"
+        }
+      },
+      {
+        "afterStep": 2,
+        "expectText": "rides, soonest first"
+      },
+      {
+        "afterStep": 2,
+        "assert": "No error about suggestions is shown and the search form layout is intact"
+      }
+    ]
+  }
+}

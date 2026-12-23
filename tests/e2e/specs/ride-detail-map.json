@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "ride-detail-map",
+    "kind": "interactive",
+    "goal": "Opening the San Francisco to San Jose ride shows a large Google Map inside the route panel (src/frontend/src/pages/RideDetailPage.tsx:232) with an Open in Google Maps button, falling back to a keyless Google Maps view if the key is refused",
+    "requirementIndexes": [],
+    "acceptanceCriteriaIndexes": [],
+    "steps": [
+      "Open the ride from San Francisco to San Jose"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Open in Google Maps"
+      },
+      {
+        "afterStep": 0,
+        "expectText": "San Jose"
+      },
+      {
+        "afterStep": 0,
+        "assert": "A large rounded Google Map of the route (or the fallback Google Maps view of the two places) is visible with the route details, with no error or empty box"
+      }
+    ]
+  }
+}

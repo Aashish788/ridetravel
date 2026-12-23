@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "spec": {
+    "id": "publish-ride-typed-locations",
+    "kind": "interactive",
+    "goal": "Publish a ride with manually typed pickup and drop locations and see it listed",
+    "requirementIndexes": [
+      7
+    ],
+    "acceptanceCriteriaIndexes": [
+      5,
+      7
+    ],
+    "steps": [
+      "Sign in",
+      "Open Publish a ride",
+      "Publish a ride from Connaught Place, New Delhi to Sector 52, Noida departing tomorrow at 9:00 AM with 3 seats at a price of 250, and press Publish",
+      "Open Browse rides"
+    ],
+    "checks": [
+      {
+        "afterStep": 0,
+        "expectText": "Publish"
+      },
+      {
+        "afterStep": 1,
+        "expectText": "Route"
+      },
+      {
+        "afterStep": 2,
+        "expectText": "Sector 52, Noida"
+      },
+      {
+        "afterStep": 3,
+        "expectText": "Connaught Place, New Delhi"
+      }
+    ]
+  }
+}
