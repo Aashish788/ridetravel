@@ -210,6 +210,16 @@ function RideForm({
   const invalid = (f: Field) => (errors[f] ? true : undefined);
   const describedBy = (f: Field) => (errors[f] ? `${f}-error` : undefined);
 
+  const routeReady = origin.trim().length > 0 && destination.trim().length > 0;
+  const scheduleReady =
+    !!date && !!time && Number(seats) >= 1 && price.trim() !== "";
+  const seatsNum = /^\d+$/.test(seats) ? Number(seats) : 0;
+  const priceNum = /^\d+(?:\.\d{1,2})?$/.test(price.trim())
+    ? Number(price.trim())
+    : 0;
+  const potentialTotal =
+    seatsNum > 0 && priceNum > 0 ? seatsNum * priceNum : null;
+
   return (
     <form
       noValidate
@@ -217,6 +227,31 @@ function RideForm({
       data-ocid="publish.form"
       className={cn(surfaceClass, "flex flex-col gap-10")}
     >
+      <ol
+        aria-label="Publishing progress"
+        className="flex flex-wrap items-center gap-2 border-b border-border pb-6 text-xs font-medium"
+      >
+        {[
+          { label: "1. Route", done: routeReady },
+          { label: "2. Schedule & Pricing", done: scheduleReady },
+          { label: "3. Review & Publish", done: routeReady && scheduleReady },
+        ].map((step) => (
+          <li
+            key={step.label}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-smooth",
+              step.done
+                ? "bg-primary/10 text-primary"
+                : "bg-muted text-muted-foreground",
+            )}
+          >
+            {step.done && (
+              <CheckCircle2 aria-hidden="true" className="size-3.5" />
+            )}
+            {step.label}
+          </li>
+        ))}
+      </ol>
       {errorCount > 0 && (
         <div
           role="alert"
@@ -366,11 +401,21 @@ function RideForm({
             {mutation.error.message}
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            {ride
-              ? "Changes are visible to travellers right away."
-              : "Your ride appears in browse results as soon as it is published."}
-          </p>
+          <div className="space-y-1">
+            {potentialTotal !== null && (
+              <p className="font-mono text-sm font-medium text-foreground tabular-nums">
+                Est. total if full: {formatPrice(potentialTotal)}
+                <span className="ml-1.5 font-body text-xs font-normal text-muted-foreground">
+                  ({seatsNum} × {formatPrice(priceNum)})
+                </span>
+              </p>
+            )}
+            <p className="text-sm text-muted-foreground">
+              {ride
+                ? "Changes are visible to travellers right away."
+                : "Your ride appears in browse results as soon as it is published."}
+            </p>
+          </div>
         )}
         <button
           type="submit"
@@ -422,18 +467,23 @@ function Confirmation({
           It now appears in browse results and in My trips.
         </p>
       </div>
-      <div className="w-full rounded-2xl bg-muted/60 p-5">
+      <div className="w-full overflow-hidden rounded-2xl border border-border bg-muted/50 p-5">
         <p className="flex min-w-0 items-center gap-2 font-display text-xl font-semibold tracking-tight">
           <MapPin className="size-4 shrink-0 text-primary" />
           <span className="truncate">
             {ride.origin} → {ride.destination}
           </span>
         </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {formatDepartureFull(ride.departureAt)} ·{" "}
-          {ride.seatsOffered.toString()} seats ·{" "}
-          {formatPrice(ride.pricePerSeat)} per seat
-        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border/70 pt-3 font-mono text-xs text-muted-foreground tabular-nums">
+          <span>{formatDepartureFull(ride.departureAt)}</span>
+          <span>{ride.seatsOffered.toString()} seats</span>
+          <span>{formatPrice(ride.pricePerSeat)} / seat</span>
+          {ride.seatsOffered > 0 && ride.pricePerSeat > 0 && (
+            <span className="text-primary">
+              Up to {formatPrice(ride.seatsOffered * ride.pricePerSeat)} total
+            </span>
+          )}
+        </div>
       </div>
       <div data-ocid="publish.confirmation.map_marker" className="w-full">
         {hasRoute(ride) ? (

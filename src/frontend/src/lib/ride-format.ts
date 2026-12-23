@@ -61,3 +61,80 @@ export function driverLabel(id: string) {
 export function driverInitials(id: string) {
   return id.slice(0, 2).toUpperCase();
 }
+
+export function isPastRide(timestamp: string): boolean {
+  const date = timestampToDate(timestamp);
+  return date !== null && date.getTime() <= Date.now();
+}
+
+/**
+ * Splits a raw location or Google Places formatted address into a scannable
+ * primary place name and a quiet secondary area subtitle.
+ *
+ * Example:
+ * "Gaur City Mall, Greater Noida West Road, Gaur City 1, Sector 4, Greater Noida, Ghaziabad, India"
+ * → { primary: "Gaur City Mall", secondary: "Greater Noida, Ghaziabad", full: "..." }
+ */
+export function splitPlaceLabel(raw: string): {
+  primary: string;
+  secondary: string | null;
+  full: string;
+} {
+  const full = raw.trim();
+  if (!full) return { primary: "", secondary: null, full: "" };
+
+  const parts = full
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  if (parts.length <= 1) {
+    return { primary: full, secondary: null, full };
+  }
+
+  // Drop trailing country names or pure 6-digit PIN tokens from the summary subtitle
+  const cleaned = parts.filter((part, i) => {
+    if (i === 0) return true;
+    if (i === parts.length - 1 && /^india$/i.test(part)) return false;
+    if (/^\d{5,6}$/.test(part)) return false;
+    return true;
+  });
+
+  const primary = cleaned[0] ?? parts[0];
+  const rest = cleaned.slice(1);
+  if (rest.length === 0) {
+    return { primary, secondary: null, full };
+  }
+
+  // For long Google Places addresses, show the first locality detail + last city/district
+  // (skipping redundant road/sector/state noise) so it reads like Apple Maps.
+  if (rest.length === 1) {
+    return { primary, secondary: rest[0], full };
+  }
+  const withoutState =
+    rest.length >= 3 &&
+    /^(uttar pradesh|delhi|new delhi|haryana|maharashtra|karnataka|tamil nadu|telangana|rajasthan|gujarat|punjab|west bengal|kerala|madhya pradesh|bihar|odisha|assam|uttarakhand|himachal pradesh|goa|jharkhand|chhattisgarh)$/i.test(
+      rest[rest.length - 1],
+    )
+      ? rest.slice(0, -1)
+      : rest;
+
+  const secondaryParts =
+    withoutState.length <= 2
+      ? withoutState
+      : [
+          withoutState[withoutState.length - 2],
+          withoutState[withoutState.length - 1],
+        ];
+
+  // Avoid repeating the primary name inside the subtitle
+  const deduped = secondaryParts.filter(
+    (part) => part.toLowerCase() !== primary.toLowerCase(),
+  );
+
+  return {
+    primary,
+    secondary: deduped.length > 0 ? deduped.join(", ") : rest[0],
+    full,
+  };
+}

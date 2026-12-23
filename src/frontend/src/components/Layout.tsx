@@ -88,8 +88,17 @@ function AccountControl() {
 
 function FloatingHeader() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     function dismiss(event: Event) {
@@ -115,7 +124,10 @@ function FloatingHeader() {
       <header
         ref={panel}
         className={cn(
-          "mx-auto overflow-hidden rounded-[24px] border border-white/65 pool-glass text-foreground shadow-[0_8px_28px_oklch(var(--primary)/0.12),0_0_0_1px_oklch(var(--primary)/0.08)] backdrop-blur-xl backdrop-saturate-125 transition-[max-width] duration-300 motion-reduce:transition-none",
+          "mx-auto overflow-hidden rounded-[24px] border pool-glass text-foreground backdrop-blur-xl backdrop-saturate-125 transition-[max-width,box-shadow,border-color,background-color] duration-300 motion-reduce:transition-none",
+          scrolled
+            ? "border-border/80 bg-card/85 shadow-[0_14px_38px_oklch(var(--foreground)/0.1),0_0_0_1px_oklch(var(--primary)/0.08)]"
+            : "border-white/65 shadow-[0_8px_28px_oklch(var(--primary)/0.12),0_0_0_1px_oklch(var(--primary)/0.08)]",
           open ? "max-w-[660px]" : "max-w-[640px]",
         )}
       >
@@ -175,16 +187,34 @@ function FloatingHeader() {
                   activeProps={{ className: "bg-primary/10 text-primary" }}
                   style={{ transitionDelay: open ? `${40 + i * 40}ms` : "0ms" }}
                   className={cn(
-                    "rounded-2xl px-3 py-3 text-sm font-semibold transition-all duration-200 hover:bg-card/70 focus-ring motion-reduce:transition-none",
+                    "group/nav rounded-2xl px-3.5 py-3 text-sm font-semibold transition-all duration-200 hover:bg-card/70 focus-ring motion-reduce:transition-none",
                     open
                       ? "translate-y-0 opacity-100"
                       : "-translate-y-2 opacity-0",
                   )}
                 >
-                  {item.label}
-                  <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                    {["Find a seat", "Share your route", "Manage requests"][i]}
-                  </span>
+                  {({ isActive }) => (
+                    <>
+                      <span className="flex items-center gap-2">
+                        {isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="size-1.5 rounded-full bg-primary"
+                          />
+                        )}
+                        {item.label}
+                      </span>
+                      <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                        {
+                          [
+                            "Find a seat",
+                            "Share your route",
+                            "Manage requests",
+                          ][i]
+                        }
+                      </span>
+                    </>
+                  )}
                 </Link>
               ))}
             </div>

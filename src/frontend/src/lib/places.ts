@@ -245,6 +245,30 @@ type GeocodingLibrary = {
   };
 };
 
+export async function geocodeAddress(
+  address: string,
+): Promise<[number, number] | null> {
+  const query = address.trim();
+  if (!query || unavailable) return null;
+  try {
+    await loadPlacesLibrary();
+    const load = window.google?.maps?.importLibrary;
+    if (!load) return null;
+    const library = (await withTimeout(
+      load("geocoding"),
+    )) as GeocodingLibrary | null;
+    if (!library) return null;
+    const geocoder = new library.Geocoder();
+    const result = await withTimeout(
+      geocoder.geocode({ address: query, region: "IN" }),
+    );
+    const point = result?.results[0]?.geometry.location;
+    return point ? [point.lng(), point.lat()] : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function locateRoute(
   origin: string,
   destination: string,
